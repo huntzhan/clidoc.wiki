@@ -80,9 +80,21 @@ ALNUM                {LOWERCASE}|{UPPERCASE}|{DIGIT}
 
 ### POSIX_OPTION
 
+`POSIX_OPTION` 用于描述 POSIX 中描述的 option。
+
+`POSIX_OPTION` 的 regular expression ：`{HYPHEN}{ALNUM}`。也就是说，可以通过**一个连字符**拼接**一个alnum**的方式表达，如`-a`。
+
 ### GROUPED_OPTIONS
 
+`GROUPED_OPTIONS` 用于表示一组 POSIX options。
+
+`GROUPED_OPTIONS` 的 regular expression ：`{HYPHEN}{ALNUM}{2,}`。也就是说，可以通过**一个连字符**拼接**两个以上的alnum**的方式表达，如`-abcDG`。
+
 ### GNU_OPTION
+
+`GNU_OPTION` 用于表达 GNU extended long option。
+
+`GNU_OPTION` 的 regular expression ：`{HYPHEN}{2}{ALNUM}({ALNUM}|{HYPHEN})*`。也就是说，可以通过**两个连字符**拼接**alnum与连字符混合的字符串（第一个字符必须是alnum）**的方式表达，如`--output-file`。
 
 ### ARGUEMENT
 
@@ -100,6 +112,10 @@ ARGUEMENT            {ARGUMENT_FORM_ONE}|{ARGUMENT_FORM_TWO}
 也就是说，`ARGUMENT` 可为 **<>** 包围的任意字符（不允许出现“>”与换行符），如 `<this is argument>`；或通过大写字母与连字符混合而得（第一个字符必须为大写字母），如 `FILE-PATH`。
 
 ### DEFAULT_VALUE
+
+`DEFAULT_VALUE` 用于描述某个 argument 的默认值，于 `Options Section` 中出现。
+
+`DEFAULT_VALUE` 的 regular expression ：`\".*\"`。这与 C/C++ 中的 string literal 的表述是一样的，如 `"42"`。
 
 # Rules for `argv`
 
