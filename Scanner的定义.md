@@ -64,6 +64,42 @@ TEST(parser_proxy, preprocess_all_in_one) {
 }
 ```
 
+## Terminals
+
+以下将对 terminal 的定义与 regular expression 进行说明。在说明之前，先引入一组公共的 regular expression。
+
+```
+DIGIT                [0-9]
+LOWERCASE            [a-z]
+UPPERCASE            [A-Z]
+HYPHEN               "-"
+LOWERCASE_DIGIT      {LOWERCASE}|{DIGIT}
+UPPERCASE_DIGIT      {UPPERCASE}|{DIGIT}
+ALNUM                {LOWERCASE}|{UPPERCASE}|{DIGIT}
+```
+
+### POSIX_OPTION
+
+### GROUPED_OPTIONS
+
+### GNU_OPTION
+
+### ARGUEMENT
+
+`ARGUMENT` 可以用于描述两种不同的元素：
+
+* 与 option （`POSIX_OPTION` 或 `GNU_OPTION`） 绑定的 argument。
+* 不与任何 option 绑定的 argument，即为 operand。
+
+`ARGUMENT` 的 regular expression ：
+```
+ARGUMENT_FORM_ONE    <[^>\n]+>
+ARGUMENT_FORM_TWO    {UPPERCASE_DIGIT}({UPPERCASE_DIGIT}|{HYPHEN})*
+ARGUEMENT            {ARGUMENT_FORM_ONE}|{ARGUMENT_FORM_TWO}
+```
+也就是说，`ARGUMENT` 可为 **<>** 包围的任意字符（不允许出现“>”与换行符），如 `<this is argument>`；或通过大写字母与连字符混合而得（第一个字符必须为大写字母），如 `FILE-PATH`。
+
+### DEFAULT_VALUE
 
 # Rules for `argv`
 
