@@ -5,9 +5,65 @@ Scanner 需要对两个data source进行处理：
 * 定义了 command-line rules 的 `doc`。
 * 作为参数传入 program 的 arguments，如 signature of main function “int main(int argc, char **argv)” 中的 argv。以下，简称该 data source 为 `argv`。
 
-通过预订的规则，Scanner 对 data source 进行 tokenize 操作，将 data source 转换为 vector of tokens(lexemes)。
+通过预订的 rules ，Scanner 对 data source 进行 tokenize 操作，将 data source 转换为 vector of tokens(lexemes)。
+
+# Rules 的相关陈述
+
+制定 rules 的参考来源如下：
+
+* [Utility Conventions](http://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html)
+* [Standards for Command Line Interfaces](https://www.gnu.org/prep/standards/html_node/Command_002dLine-Interfaces.html)
+* [Document of docopt](https://github.com/docopt/docopt/blob/master/README.rst)
+
+每一条 rule 对应一个 token，且必须有确切的描述，可通过 regular expression 对 rule 进行表达。
 
 # Rules for `doc`
+
+## Keyword
+
+```
+K_L_PARENTHESIS      "("
+K_R_PARENTHESIS      ")"
+K_L_BRACKET          "["
+K_R_BRACKET          "]"
+K_EXCLUSIVE_OR       "|"
+K_ELLIPSES           "..."
+K_USAGE_COLON        (?i:usage:)
+K_OPTIONS_COLON      (?i:options:)
+K_DEFAULT_COLON      (?i:default:)
+K_OPTIONS            "options"
+K_UTILITY_DELIMITER  "*UTILITY_DELIMITER*"
+K_DESC_DELIMITER     "*DESC_DELIMITER*"
+K_EQUAL_SIGN         "="
+```
+
+第一列表示 keyword 的 id，第二列表示 keyword 的内容，其中 string literal 表示需要完全匹配 double quotes 中的内容，`(?i:xxx)` 表示 `xxx` 的匹配是 case-insensitive 的。
+
+`K_UTILITY_DELIMITER` 与 `K_DESC_DELIMITER` 是两个特殊的 keyword，这两个 keyword 由 Preprocessor 生成。其中，`K_UTILITY_DELIMITER` 用于替代 `doc` 原有的 `utility_name` (见 [Utility Conventions](http://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html) 中的 example）；Preprocessor 会将 `K_DESC_DELIMITER` 插入到 `Options Section` 的每一个 logical line 之后。下面是一个示例：
+
+```C++
+TEST(parser_proxy, preprocess_all_in_one) {
+  string input = ("Usage  :\n"
+                  "   some_program.py this is line one.\n"
+                  "     # brbrbr.\n"
+                  "   some_program.py this is line two.\n"
+                  "\n\t \n\n"
+                  "Options \t:\n"
+                  "   this is line one.\n"
+                  "   this is line two.\n"
+                  "\n\n\n");
+
+  string expect = ("Usage:\n"
+                   "*UTILITY_DELIMITER* this is line one.\n"
+                   "*UTILITY_DELIMITER* this is line two.\n"
+                   "Options:\n"
+                   "this is line one.\n*DESC_DELIMITER*"
+                   "this is line two.\n*DESC_DELIMITER*");
+  ParserProxy proxy;
+  EXPECT_EQ(expect, proxy.PreprocessRawDoc(input));
+}
+```
+
 
 # Rules for `argv`
 
