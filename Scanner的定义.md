@@ -142,7 +142,7 @@ GROUPED_OPTIONS
 GNU_OPTION     
 ```
 
-### GENERAL_ELEMENT
+## GENERAL_ELEMENT
 
 `GENERAL_ELEMENT` 用于表示 `argv` 中非 option 非“--”非“=”的非空字符串，其定义与 `COMMAND` 相似。
 
