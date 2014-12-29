@@ -34,6 +34,7 @@ K_DEFAULT_COLON      (?i:default:)
 K_OPTIONS            "options"
 K_UTILITY_DELIMITER  "*UTILITY_DELIMITER*"
 K_DESC_DELIMITER     "*DESC_DELIMITER*"
+K_DOUBLE_HYPHEN      "--"
 K_EQUAL_SIGN         "="
 ```
 
@@ -72,6 +73,7 @@ TEST(parser_proxy, preprocess_all_in_one) {
 DIGIT                [0-9]
 LOWERCASE            [a-z]
 UPPERCASE            [A-Z]
+NON_SPACE            [^ \t\r\n\v\f]
 HYPHEN               "-"
 LOWERCASE_DIGIT      {LOWERCASE}|{DIGIT}
 UPPERCASE_DIGIT      {UPPERCASE}|{DIGIT}
@@ -94,7 +96,7 @@ ALNUM                {LOWERCASE}|{UPPERCASE}|{DIGIT}
 
 `GNU_OPTION` 用于表达 GNU extended long option。
 
-`GNU_OPTION` 的 regular expression ：`{HYPHEN}{2}{ALNUM}({ALNUM}|{HYPHEN})*`。也就是说，可以通过**两个连字符**拼接**alnum与连字符混合的字符串（第一个字符必须是alnum）**的方式表达，如`--output-file`。
+`GNU_OPTION` 的 regular expression ：`{HYPHEN}{2}{ALNUM}({ALNUM}|{HYPHEN})+`。也就是说，可以通过**两个连字符**拼接**alnum与连字符混合的字符串（第一个字符必须是alnum）**的方式表达，如`--output-file`。
 
 ### ARGUEMENT
 
@@ -116,6 +118,13 @@ ARGUEMENT            {ARGUMENT_FORM_ONE}|{ARGUMENT_FORM_TWO}
 `DEFAULT_VALUE` 用于描述某个 argument 的默认值，于 `Options Section` 中出现。
 
 `DEFAULT_VALUE` 的 regular expression ：`\".*\"`。这与 C/C++ 中的 string literal 的表述是一样的，如 `"42"`。
+
+
+### COMMAND
+
+`COMMAND` 用来表达一些既非 option 又非 argument 的指令，如 `git checkout master` 中的 `checkout`。实际上，POSIX 与 GNU command-line interface 的相关文档中并没有这一类指令的描述，但由于已经有大量的程序采用了这类指令，所以其实际上已经是 de facto standard 了。
+
+`COMMAND` 的 regular expression ：`{NON_SPACE}+`。这一特殊的 re 需要在上述的 re 都失效的情况下才会被考虑 match，意味任意 non-space 的字符串。
 
 # Rules for `argv`
 
