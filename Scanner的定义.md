@@ -111,13 +111,13 @@ ARGUMENT_FORM_ONE    <[^>\n]+>
 ARGUMENT_FORM_TWO    {UPPERCASE_DIGIT}({UPPERCASE_DIGIT}|{HYPHEN})*
 ARGUEMENT            {ARGUMENT_FORM_ONE}|{ARGUMENT_FORM_TWO}
 ```
-也就是说，`ARGUMENT` 可为 **<>** 包围的任意字符（不允许出现“>”与换行符），如 `<this is argument>`；或通过大写字母与连字符混合而得（第一个字符必须为大写字母），如 `FILE-PATH`。
+也就是说，`ARGUMENT` 可为 **<>** 包围的任意字符（其中不允许出现“>”与换行符），如 `<this is argument>`；或通过大写字母与连字符混合而得（第一个字符必须为大写字母），如 `FILE-PATH`。
 
 ### DEFAULT_VALUE
 
 `DEFAULT_VALUE` 用于描述某个 argument 的默认值，于 `Options Section` 中出现。
 
-`DEFAULT_VALUE` 的 regular expression ：`\".*\"`。这与 C/C++ 中的 string literal 的表述是一样的，如 `"42"`。
+`DEFAULT_VALUE` 的 regular expression ：`\".*\"`。这与 C/C++ 中的 string literal 的规则是一样的，如 `"42"`。
 
 
 ### COMMAND
@@ -127,5 +127,26 @@ ARGUEMENT            {ARGUMENT_FORM_ONE}|{ARGUMENT_FORM_TWO}
 `COMMAND` 的 regular expression ：`{NON_SPACE}+`。这一特殊的 re 需要在上述的 re 都失效的情况下才会被考虑 match，意味任意 non-space 的字符串。
 
 # Rules for `argv`
+
+`argv` 的处理比 `doc` 的处理要简单很多，其规则是 `doc` 规则的子集加上 `GENERAL_ELEMENT` 的规则。
+
+## Subset Of Rules In `doc`
+
+`argv` 的大部分来源于 `doc`，以下是具体包含的条目，其定义与 `doc` 中的一致：
+```
+K_DOUBLE_HYPHEN
+K_EQUAL_SIGN   
+
+POSIX_OPTION   
+GROUPED_OPTIONS
+GNU_OPTION     
+```
+
+### GENERAL_ELEMENT
+
+`GENERAL_ELEMENT` 用于表示 `argv` 中非 option 非“--”非“=”的非空字符串，其定义与 `COMMAND` 相似。
+
+`GENERAL_ELEMENT` 的 regular expression ：`{NON_SPACE}+`。举个例子，在 `-I/path/to/include/dir` 中，`/path/to/include/dir` 会被识别为 `GENERAL_ELEMENT`。事实上这种定义存在歧义的风险，譬如某些应被识别为 `POSIX_OPTION` + `GENERAL_ELEMENT` 的字符串会被识别成 `GROUPED_OPTIONS`，如 `-Tabc`，这些内容会在下一小节进行说明，在此不作详述。
+
 
 # Attention of Ambiguity
