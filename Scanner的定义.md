@@ -142,11 +142,23 @@ GROUPED_OPTIONS
 GNU_OPTION     
 ```
 
-## GENERAL_ELEMENT
+## Terminals
+
+### GENERAL_ELEMENT
 
 `GENERAL_ELEMENT` 用于表示 `argv` 中非 option 非“--”非“=”的非空字符串，其定义与 `COMMAND` 相似。
 
-`GENERAL_ELEMENT` 的 regular expression ：`{NON_SPACE}+`。举个例子，在 `-I/path/to/include/dir` 中，`/path/to/include/dir` 会被识别为 `GENERAL_ELEMENT`。事实上这种定义存在歧义的风险，譬如某些应被识别为 `POSIX_OPTION` + `GENERAL_ELEMENT` 的字符串会被识别成 `GROUPED_OPTIONS`，如 `-Tabc`，这些内容会在下一小节进行说明，在此不作详述。
+`GENERAL_ELEMENT` 的 regular expression ：`{NON_SPACE}+`。举个例子，在 `-I/path/to/include/dir` 中，`/path/to/include/dir` 会被识别为 `GENERAL_ELEMENT`。事实上这种定义存在歧义的风险，譬如某些应被识别为 `POSIX_OPTION` + `GENERAL_ELEMENT` 的字符串会被识别成 `GROUPED_OPTIONS`，如 `-oFILE`，这些内容会在下一小节进行说明，在此不作详述。
 
 
 # Attention of Ambiguity
+
+Ambiguity 的主要原因在于 `COMMAND` 与 `GENERAL_ELEMENT` 的定义，以及 Flex 对 regular expression 的 match 机制。Flex 的 [pattern match](http://flex.sourceforge.net/manual/Matching.html#Matching) 机制如下：
+
+> If it finds more than one match, it takes the one matching the most text (for trailing context rules, this includes the length of the trailing part, even though it will then be returned to the input). If it finds two or more matches of the same length, the rule listed first in the flex input file is chosen. 
+
+由此，考虑这样一个文本 ：`[options]`。我们希望 scanner 可以从中解析出三个 tokens，分别为 `K_L_BRACKET`，`K_OPTIONS` 与 `K_R_BRACKET`，但实际上由于 `COMMAND` 的 regular expression 与 Flex 的 matching 规则，实际上 scanner 只会从中解析出一个 `COMMAND` token。
+
+为了解决这种情况，编译器需要在 Preprocess 阶段在每个 keyword 的起始处与结尾处插入空格（insert one space into both sides of every keyword），譬如 `[options] => [ options ] ` 在插入时还需要考虑 `--` 的影响，毕竟 `--` 之后的每一个元素都会被视为一个 option，往这些元素中插入空格是不合理的。
+
+除此之外，还需要考虑由于信息缺失而导致的 Ambiguity。在建立 parsing tree 的时候，对于 `-oFILE`，parser 无法判断 `-oFILE` 究竟是一个 `GROUPED_OPTIONS`，还是 `POSIX_OPTION` + `ARGUMENT` 的组合。这类的 Ambiguity，需要在建立好 parsing tree 之后，根据收集到的 `Options Section` 中的信息，对 parsing tree 进行消除歧义的操作。
