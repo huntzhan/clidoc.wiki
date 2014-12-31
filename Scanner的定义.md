@@ -161,4 +161,19 @@ Ambiguity 的主要原因在于 `COMMAND` 与 `GENERAL_ELEMENT` 的定义，以�
 
 为了解决这种情况，编译器需要在 Preprocess 阶段，在每个 keyword 的起始处与结尾处插入空格（insert one space into both sides of every keyword），譬如 `[options] => [ options ] `。在插入时还需要考虑 `--` 的影响，毕竟处于 `--` 之后的每一个元素都会被视为一个 option，往这些元素中插入空格是不合理的。
 
+需要注意的是，当前的空格插入策略较为简单，会在下列字符串两端插入空格：
+```
+"(",
+")",
+"[",
+"]",
+"|",
+"...",
+"=",
+"options",
+"*UTILITY_DELIMITER*",
+"*DESC_DELIMITER*" ,
+```
+这意味着，如果用户在 angle bracket surrounded argument 或者 operands after `--` 中使用了这些 keywords，那么空格插入策略也会被错误地应用于这些 keywords。这是个重要但不紧急的问题，以后我会找时间把它修掉。
+
 除此之外，还需要考虑由于信息缺失而导致的 Ambiguity。在建立 parsing tree 的时候，对于 `-oFILE`，parser 无法判断其究竟是一个 `GROUPED_OPTIONS`，还是 `POSIX_OPTION` + `ARGUMENT` 的组合。这类的 Ambiguity，需要在建立好 parsing tree 之后，根据收集到的 `Options Section` 中的信息，对 parsing tree 进行消除歧义的操作。
