@@ -174,6 +174,6 @@ Ambiguity 的主要原因在于 `COMMAND` 与 `GENERAL_ELEMENT` 的定义，以�
 "*UTILITY_DELIMITER*",
 "*DESC_DELIMITER*" ,
 ```
-这意味着，如果用户在 angle bracket surrounded argument 或者 operands after `--` 中使用了这些 keywords，那么空格插入策略也会被错误地应用于这些 keywords。这是个重要但不紧急的问题，以后我会找时间把它修掉。
+这意味着，如果用户在 angle bracket surrounded argument 或者 operands after `--` 中使用了这些 keywords，那么空格插入策略也会被错误地应用于这些 keywords。在实际处理时，需要事先对这些元素进行备份，然后再插入操作之后执行恢复操作。
 
 除此之外，还需要考虑由于信息缺失而导致的 Ambiguity。在建立 parsing tree 的时候，对于 `-oFILE`，parser 无法判断其究竟是一个 `GROUPED_OPTIONS`，还是 `POSIX_OPTION` + `ARGUMENT` 的组合。这类的 Ambiguity，需要在建立好 parsing tree 之后，根据收集到的 `Options Section` 中的信息，对 parsing tree 进行消除歧义的操作。
