@@ -117,7 +117,7 @@ ARGUEMENT            {ARGUMENT_FORM_ONE}|{ARGUMENT_FORM_TWO}
 
 `DEFAULT_VALUE` 用于描述某个 argument 的默认值，于 `Options Section` 中出现。
 
-`DEFAULT_VALUE` 的 regular expression ：`\".*\"`。这与 C/C++ 中的 string literal 的规则是一样的，如 `"42"`。
+`DEFAULT_VALUE` 的 regular expression ：`\"[^\n\"]*\"`。这与 C/C++ 中的 string literal 的规则相似。
 
 
 ### COMMAND
