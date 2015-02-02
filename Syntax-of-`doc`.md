@@ -6,6 +6,13 @@ It's recommended to read the documentation of [docopt][] first, because the synt
 
 There are three upcomming sub-sections:
 
-* Preprocessing Strategy.
-* Lexical Rules.
-* Context-free Grammer of `doc`.
+* [Preprocessing Strategy][].
+* [Lexical Rules][].
+* [Context-free Grammer of `doc`][].
+
+[docopt]: https://github.com/docopt/docopt "docopt creates beautiful command-line interfaces."
+[POSIX.1-2008]: http://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html "IEEE Std 1003.1, 2013 Edition: 12. Utility Conventions"
+[AST]: http://en.wikipedia.org/wiki/Abstract_syntax_tree "Abstract syntax tree - Wikipedia, the free encyclopedia"
+[Preprocessing Strategy]: https://github.com/haoxun/clidoc/wiki/Preprocessing-Strategy
+[Lexical Rules]: https://github.com/haoxun/clidoc/wiki/Lexical-Rules
+[Context-free Grammer of `doc`]: https://github.com/haoxun/clidoc/wiki/Context-free-Grammer-of-%60doc%60
