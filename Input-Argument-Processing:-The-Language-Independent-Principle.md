@@ -1,5 +1,3 @@
-## Language Independent Principle
-
 [POSIX.1-2008][] provides some guildlines for input argument processing.
 
 Related to the order of argument:
@@ -45,26 +43,6 @@ The result of argument processing shoule be stored in three mapping variable:
 * **string list outcome**: store match result of **oom bound option** and **oom argument**, with key as element name and value as **a list of string**. If element of **oom bound option** and **oom argument** is match, store corresponding value as **a list of bound arguments**. Otherwise, an **empty list** is set as corresponding value.
 
 User of `clidoc` could access these three variable to get the result of argument processing.
-
-## Interface of C++11
-
-Interface of C++11 is pretty simple:
-
-```c++
-namespace clidoc {
-
-extern std::map<std::string, bool> boolean_outcome;
-extern std::map<std::string, std::string> string_outcome;
-extern std::map<std::string, std::vector<std::string>> string_list_outcome;
-
-void ParseArguments(const int &argc, const char *const *argv);
-
-}  // namespace clidoc
-```
-
-As illustrated in `Quick Start`, user should invoke `ParseArguments` for input argument processing, by passing the variable `argc` and `argv` of `int main(int argc, char *argv[])` to the function.
-
-After invoking `ParseArguments `, user could access `clidoc:: boolean_outcome`, `clidoc:: string_outcome` and `clidoc:: string_list_outcome` to obtain the result of argument processing, as described in `Language Independent Principle`.
 
 [docopt]: https://github.com/docopt/docopt "docopt creates beautiful command-line interfaces."
 [POSIX.1-2008]: http://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html "IEEE Std 1003.1, 2013 Edition: 12. Utility Conventions"
