@@ -1,7 +1,0 @@
-* "Quick Start":https://github.com/haoxun/clidoc/wiki/Quick-Start
-* "Syntax of doc":https://github.com/haoxun/clidoc/wiki/Syntax-of-%60doc%60
-** "Preprocessing Strategy":https://github.com/haoxun/clidoc/wiki/Preprocessing-Strategy
-** "Lexical Rules":https://github.com/haoxun/clidoc/wiki/Lexical-Rules
-** "Context-free Grammer of doc":https://github.com/haoxun/clidoc/wiki/Context-free-Grammer-of-%60doc%60
-* "Post Processing of AST":https://github.com/haoxun/clidoc/wiki/Post-Processing-of-AST
-* "Input Argument Processing":https://github.com/haoxun/clidoc/wiki/Input-Argument-Processing
