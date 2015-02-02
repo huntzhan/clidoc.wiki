@@ -1,5 +1,3 @@
-# Quick Start
-
 A demo showing the usage of `clidoc` would be presented as follow. First of all, a CMake project is created, and the directory of `clidoc` is placed in the project:
 
 ```
