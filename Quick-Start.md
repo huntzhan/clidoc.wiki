@@ -66,8 +66,7 @@ project (demo CXX)
 set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -O2 -std=c++11")
 
 add_subdirectory (clidoc)
-include_directories (${clidoc_SOURCE_DIR}/include)
-include_directories (${clidoc_SOURCE_DIR}/src/cpp11/project_template/include/)
+include_directories (${CLIDOC_CPP11_INCLUDE_PATHS})
 
 add_executable (example main.cc)
 clidoc_cpp11_handler (example ${demo_SOURCE_DIR}/example_doc)
