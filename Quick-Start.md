@@ -1,4 +1,16 @@
-A demo showing the usage of `clidoc` would be presented as follow. First of all, a CMake project is created, and the directory of `clidoc` is placed in the project:
+# Introduction
+
+`clidoc v0.2` support codgen of C++11 and Python(2/3 compatible). 
+
+For C++11 user, finding and linking `clidoc` using CMake is easy. Hence, `clidoc` provides two ways of integrating user defined `doc`(command-line program synopsis) and user defined program, by exploiting the power of CMake.
+
+For Python user, `clidoc` could generate a `.py` file for input argument processing.
+
+This doc presents several demos for C++11/Python codgen demonstration.
+
+# Placing `clidoc` in your CMake project
+
+A demo presenting the usage of `clidoc` would be presented as follow. First of all, a CMake project is created, and the directory of `clidoc` is placed in the project:
 
 ```
 ➜  demo tree -L 1
@@ -141,4 +153,208 @@ Options:
   -n <names>  bind -n with <names>
 
 
+```
+
+# Generate a C++11 CMake project
+
+As an alternative, `clidoc` could generate an CMake project for user defined `doc`, by passing specific arguments to program `clidoc_main`.
+
+Here's the instruction to build `clidoc_main`:
+
+1. `cd clidoc; mkdir build`: create `build` directory in the root directory of `clidoc`.
+2. `cd build`: change pwd to `build`.
+3. `cmake ..`: generate makefiles by invoking `cmake`.
+4. `make`: compile `clidoc`.
+5. `cd src`: program `clidoc_main` is in `src`.
+6. `./clidoc_main`: prints synopsis(help information) of `clidoc_main`.
+
+Log of building process:
+
+```
+➜  Project cd clidoc
+➜  clidoc mkdir build
+➜  clidoc cd build 
+➜  build cmake ..
+-- The CXX compiler identification is AppleClang 6.1.0.6020049
+-- Check for working CXX compiler: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++
+-- Check for working CXX compiler: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++ -- works
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Boost version: 1.58.0
+-- Found the following Boost libraries:
+--   system
+--   filesystem
+-- The C compiler identification is AppleClang 6.1.0.6020049
+-- Check for working C compiler: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/cc
+-- Check for working C compiler: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/cc -- works
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found PythonInterp: /usr/bin/python (found version "2.7.6") 
+-- Looking for include file pthread.h
+-- Looking for include file pthread.h - found
+-- Looking for pthread_create
+-- Looking for pthread_create - found
+-- Found Threads: TRUE  
+-- Found GTest: gtest  
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /Users/haoxun/Project/clidoc/build
+➜  build make     
+Scanning dependencies of target gtest
+[  2%] Building CXX object lib/gtest-1.7.0/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+Linking CXX static library libgtest.a
+[  2%] Built target gtest
+Scanning dependencies of target gtest_main
+[  4%] Building CXX object lib/gtest-1.7.0/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+Linking CXX static library libgtest_main.a
+[  4%] Built target gtest_main
+Scanning dependencies of target main_doc_argv_processor
+[  6%] Building CXX object src/clidoc_main_doc/CMakeFiles/main_doc_argv_processor.dir/src/argv_processor.cc.o
+Linking CXX static library libmain_doc_argv_processor.a
+[  6%] Built target main_doc_argv_processor
+Scanning dependencies of target clidoc_filesystem
+[  8%] Building CXX object src/codegen/CMakeFiles/clidoc_filesystem.dir/filesystem.cc.o
+Linking CXX static library libclidoc_filesystem.a
+[  8%] Built target clidoc_filesystem
+Scanning dependencies of target clidoc_python_codegen
+[ 10%] Building CXX object src/codegen/CMakeFiles/clidoc_python_codegen.dir/python_codegen.cc.o
+Linking CXX static library libclidoc_python_codegen.a
+[ 10%] Built target clidoc_python_codegen
+Scanning dependencies of target clidoc_cpp11_codegen
+...
+➜  build cd src 
+➜  src ./clidoc_main
+Usage:
+  clidoc_main --mode|-m <mode> <doc_name> <output_hint>
+  clidoc_main --list-mode
+  clidoc_main --debug <doc_name>
+
+Options:
+  --mode=<mode>, -m <mode>  Set mode of code gen.
+  <doc_name>                The filename of user defined doc.
+  <output_hint>             A string to guide code gen.
+  --list-mode               List avaliable modes.
+  --debug                   List information for debug.
+
+```
+
+By setting the codegen mode to `cpp11_cmake_project` and passing the path of user defined `doc`, `clidoc_main` could generate a dedicated CMake project:
+
+```
+➜  src ./clidoc_main -m cpp11_cmake_project ~/Project/example/example_doc example_lib
+➜  src cd example_lib 
+➜  example_lib ls
+CMakeLists.txt include        src
+```
+
+Afterwards, move generated `example_lib` directory to an cmake project. Here we reuse the one defined in above section. Currently the project contains:
+
+```
+➜  example tree -L 2
+.
+├── example_doc
+├── example_lib
+│   ├── CMakeLists.txt
+│   ├── include
+│   └── src
+└── main.cc
+
+3 directories, 3 files
+```
+
+And create a `CMakeLists.txt` file:
+
+```cmake
+cmake_minimum_required (VERSION 2.8)
+project (demo CXX)
+
+set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -O2 -std=c++11")
+
+add_subdirectory (example_lib)
+include_directories (example_lib/include)
+
+add_executable (example main.cc)
+target_link_libraries (example clidoc_cpp11)
+```
+
+Finally, it's the time to build it:
+
+```
+➜  example mkdir build
+➜  example cd build 
+➜  build cmake ..
+-- The CXX compiler identification is AppleClang 6.1.0.6020049
+-- Check for working CXX compiler: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++
+-- Check for working CXX compiler: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++ -- works
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /Users/haoxun/Project/example/build
+➜  build make
+Scanning dependencies of target clidoc_codegen
+[ 16%] Building CXX object example_lib/CMakeFiles/clidoc_codegen.dir/src/codegen.cc.o
+Linking CXX static library libclidoc_codegen.a
+[ 16%] Built target clidoc_codegen
+Scanning dependencies of target clidoc_argv_processor
+[ 33%] Building CXX object example_lib/CMakeFiles/clidoc_argv_processor.dir/src/argv_processor.cc.o
+Linking CXX static library libclidoc_argv_processor.a
+[ 33%] Built target clidoc_argv_processor
+Scanning dependencies of target clidoc_match_logic
+[ 50%] Building CXX object example_lib/CMakeFiles/clidoc_match_logic.dir/src/match_logic.cc.o
+Linking CXX static library libclidoc_match_logic.a
+[ 50%] Built target clidoc_match_logic
+Scanning dependencies of target clidoc_smart_ptr_interface
+[ 66%] Building CXX object example_lib/CMakeFiles/clidoc_smart_ptr_interface.dir/src/smart_ptr_interface.cc.o
+Linking CXX static library libclidoc_smart_ptr_interface.a
+[ 66%] Built target clidoc_smart_ptr_interface
+Scanning dependencies of target clidoc_cpp11
+[ 83%] Building CXX object example_lib/CMakeFiles/clidoc_cpp11.dir/src/cpp11.cc.o
+Linking CXX static library libclidoc_cpp11.a
+[ 83%] Built target clidoc_cpp11
+Scanning dependencies of target example
+[100%] Building CXX object CMakeFiles/example.dir/main.cc.o
+Linking CXX executable example
+[100%] Built target example
+➜  build ./example
+Usage:
+  example --hello-world
+  example --output-file=<filename>
+  example -n <names>...
+
+Options:
+  -n <names>  bind -n with <names>
+```
+
+# Generate a .py file
+
+By setting the codegen mode to `python` and passing the path of user defined `doc`, `clidoc_main` could generate a dedicated .py file:
+
+```
+➜  src ./clidoc_main -m python ~/Project/example/example_doc example.py
+```
+
+Generated `.py` file can be imported and use directly, without further configuration:
+
+```python
+➜  src python
+Python 2.7.6 (default, Sep  9 2014, 15:04:36) 
+[GCC 4.2.1 Compatible Apple LLVM 6.0 (clang-600.0.39)] on darwin
+Type "help", "copyright", "credits" or "license" for more information.
+>>> from example import clidoc
+>>> argv = ['fuck', 'this']
+>>> clidoc(argv)
+{u'this': True, u'--element': [], u'that': False}
+>>> argv = ['fuck', 'that', '--element', 'a', 'b', 'c']
+>>> clidoc(argv)
+{u'this': False, u'--element': [u'a', u'b', u'c'], u'that': True}
+>>> argv = ['fuck', 'that', '--element', 'a,b,c']
+>>> clidoc(argv)
+{u'this': False, u'--element': [u'a', u'b', u'c'], u'that': True}
 ```
