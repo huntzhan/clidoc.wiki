@@ -348,13 +348,22 @@ Python 2.7.6 (default, Sep  9 2014, 15:04:36)
 [GCC 4.2.1 Compatible Apple LLVM 6.0 (clang-600.0.39)] on darwin
 Type "help", "copyright", "credits" or "license" for more information.
 >>> from example import clidoc
->>> argv = ['fuck', 'this']
+>>> argv = ['example', '--hello-world']
 >>> clidoc(argv)
-{u'this': True, u'--element': [], u'that': False}
->>> argv = ['fuck', 'that', '--element', 'a', 'b', 'c']
+{u'--hello-world': True, u'-n': [], u'--output-file': u''}
+>>> argv = ['example', '--output-file', 'filename']
 >>> clidoc(argv)
-{u'this': False, u'--element': [u'a', u'b', u'c'], u'that': True}
->>> argv = ['fuck', 'that', '--element', 'a,b,c']
+{u'--hello-world': False, u'-n': [], u'--output-file': u'filename'}
+>>> argv = ['example', '--output-file=filename']
 >>> clidoc(argv)
-{u'this': False, u'--element': [u'a', u'b', u'c'], u'that': True}
+{u'--hello-world': False, u'-n': [], u'--output-file': u'filename'}
+>>> argv = ['example', '-n', 'a', 'b', 'c']
+>>> clidoc(argv)
+{u'--hello-world': False, u'-n': [u'a', u'b', u'c'], u'--output-file': u''}
+>>> argv = ['example', '-n', 'a', '-n', 'b', '-n', 'c']
+>>> clidoc(argv)
+{u'--hello-world': False, u'-n': [u'a', u'b', u'c'], u'--output-file': u''}
+>>> argv = ['example', '-n', 'a,b,c']
+>>> clidoc(argv)
+{u'--hello-world': False, u'-n': [u'a', u'b', u'c'], u'--output-file': u''}
 ```
